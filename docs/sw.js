@@ -1,4 +1,4 @@
-const version="13f68767d0d309";
+const version="3215844cf95ceb";
 const files=[
   "app.js",
   "art/birds-0.webp",
@@ -83,6 +83,7 @@ const files=[
   "calls/quetzal.mp3",
   "calls/solitaire.mp3",
   "calls/toucan.mp3",
+  "field-guide.js",
   "fonts/400.woff",
   "fonts/700.woff",
   "fonts/OFL-Baloo.txt",

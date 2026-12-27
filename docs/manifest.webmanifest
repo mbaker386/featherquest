@@ -1,7 +1,7 @@
 {
  "name":"FeatherQuest",
  "short_name":"FeatherQuest",
- "description":"A birding adventure through six habitats",
+ "description":"A birding adventure through twelve habitats",
  "id":"./",
  "start_url":"./",
  "scope":"./",

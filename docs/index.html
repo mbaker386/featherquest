@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FeatherQuest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Build a nest and raise a bird in six wild habitats. A birding adventure with real photographs and field recordings.">
+<meta name="description" content="Build a nest and raise a bird in twelve wild habitats. A birding adventure with real photographs and field recordings.">
 <title>FeatherQuest</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./art/icon-192.png">
@@ -19,12 +19,13 @@
 <link rel="stylesheet" href="./style.css">
 <script defer src="./questions.js"></script>
 <script defer src="./photos.js"></script>
+<script defer src="./field-guide.js"></script>
 <script defer src="./app.js"></script>
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
 <div id="wildlife" aria-hidden="true"></div>
-<main id="game"><div role="status" style="display:grid;place-content:center;justify-items:center;height:100%;gap:1rem;color:var(--cream)"><img src="./art/logo.webp" style="width:min(70vw,355px)" alt="FeatherQuest"><p>Loading the field guide…</p></div></main>
+<main id="game"></main>
 <dialog id="pop" aria-labelledby="popTitle"></dialog>
 <div class="sr" role="status" aria-live="polite" id="announcement"></div>
 <div id="toast" role="status"></div>

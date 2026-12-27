@@ -20,7 +20,8 @@ const icons = {
   book:'<path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1Z M12 5v16"/>'
 };
 const icon = k=>`<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
-const art = (set,i,cls='')=>`<img draggable="false" class="${cls}" src="art/${set}-${i}.webp" alt="">`;
+const asset = path=>window.birdPictures?.[path] || path;
+const art = (set,i,cls='')=>`<img draggable="false" class="${cls}" src="${asset(`art/${set}-${i}.webp`)}" alt="">`;
 const item = i=>art('items',i,'item');
 const control = (action,symbol,label)=>`<button class="cream circle" data-action="${action}" aria-label="${label}" title="${label}">${icon(symbol)}</button>`;
 const playButton = (action,label)=>`<button class="gold cta" data-action="${action}">${icon('play')}${label}</button>`;
@@ -55,7 +56,7 @@ function playCall(btn,src){
   if(btn===playingButton && player && !player.paused){stopAudio();return;}
   if(btn!==playingButton || player?.error) {
     clearAudio();
-    const el=player=new Audio(src); playingButton=btn;
+    const el=player=new Audio(asset(src)); playingButton=btn;
     el.onended=()=>{if(el===player) stopAudio();};
     el.ontimeupdate=()=>{
       if(!el.duration) return;
@@ -94,7 +95,7 @@ function animateScene() {
 function show(view,i){
   clearAudio(); if(pop.open) pop.close();
   motion(); screenName=view; document.body.dataset.screen=view;
-  scene.style.backgroundImage=`url(art/${!i?'jungle':'worlds-'+i}.webp)`;
+  scene.style.backgroundImage=`url(${asset(`art/${!i?'jungle':'worlds-'+i}.webp`)})`;
   game.scrollTop=0;
 }
 function points(){
@@ -149,8 +150,8 @@ function progress(i,n){
 }
 function media(q){
   if(q.src?.startsWith('photos/')){
-    return `<button class="photo" data-action="zoom" aria-label="Enlarge the bird photograph" style="--shot:url(${window.birdPictures[q.src]})">
-     <img src="${window.birdPictures[q.src]}" alt="Bird to identify in its natural surroundings"><span>${icon('zoom')}</span></button>`;
+    return `<button class="photo" data-action="zoom" aria-label="Enlarge the bird photograph" style="--shot:url(${asset(q.src)})">
+     <img src="${asset(q.src)}" alt="Bird to identify in its natural surroundings"><span>${icon('zoom')}</span></button>`;
   }
   if(q.src) {
     return `<button class="player" data-action="call" aria-label="Play or pause the recording" aria-pressed="false"><span class="play-icon">${icon('play')}</span>
@@ -163,19 +164,23 @@ function response(i,c,q){
   const n=score(i);
   if(c.choice!==null){
     const right=c.choice===0;
+    const name=idx=>q.grid?('ABCD'[c.order.indexOf(idx)]+' · '+q.a[idx]):q.a[idx];
     return `<div class="feedback ${right?'':'reveal'}">
-      ${right?`<div class="answer-key"><span>${icon('check')}</span>${q.a[0]}</div>`:
-        `<div class="picked"><span>${icon('close')}</span>You chose ${q.a[c.choice]}</div>
-         <div class="answer-key"><strong>Correct answer</strong> ${q.a[0]}</div>`}
+      ${right?`<div class="answer-key"><span>${icon('check')}</span>${name(0)}</div>`:
+        `<div class="picked"><span>${icon('close')}</span>You chose ${name(c.choice)}</div>
+         <div class="answer-key"><strong>Correct answer</strong> ${name(0)}</div>`}
+      ${q.grid?media({src:q.grid[0]}):''}
       <p>${q.why}</p><button class="gold next" data-action="next">${n<goal?'Next Question':'Take Flight'}</button>
       </div>`;
   }
+  if(q.grid)return `<div class="choices photo-grid">${c.order.map((idx,k)=>`<button data-action="answer" data-id="${idx}" aria-label="Photograph ${'ABCD'[k]}" style="--shot:url(${asset(q.grid[idx])})"><img alt="" src="${asset(q.grid[idx])}"><span>${'ABCD'[k]}</span></button>`).join('')}</div>
+    <div class="clue">Tap a picture to choose your answer.</div>`;
   return `<div class="choices">${c.order.map((idx,k)=>`<button data-action="answer" data-id="${idx}"><span>${'ABCD'[k]}</span>${q.a[idx]}</button>`).join('')}</div>
     <div class="clue">${n<4?'Get it right on the first try for one point.':n===4?'Get it right to earn an egg.':n<7?'Get it right to help your egg hatch.':'One more correct answer until the first flight!'}</div>`;
 }
 function heading(i,c){
   const q=bank[c.id],photo=q.src?.startsWith('photos/');
-  if(c.choice===null)return `<div class="topic">${icon(photo?'photo':q.src?'audio':'book')}${photo?'Photo ID':q.src?'Bird Calls':q.kind}</div>`;
+  if(c.choice===null)return `<div class="topic">${icon(photo||q.grid?'photo':q.src?'audio':'book')}${photo?'Photo ID':q.src?'Bird Calls':q.kind}</div>`;
   if(c.choice!==0)return `<div class="topic study">${icon('book')}Field note · Nest unchanged</div>`;
   return `<div class="topic success">${icon('check')}${prize(i,score(i))}${c.legacy?'':' · +1 point'}</div>`;
 }
@@ -185,7 +190,7 @@ function question(){
   const c=current(), q=bank[c.id], photo=q.src?.startsWith('photos/'), n=score();
   game.innerHTML=navBar(i)+`<div class="play-area">
     <section class="habitat" aria-label="Your nest">${progress(i,n)}</section>
-    <section class="paper quiz ${photo?'photo-q':q.src?'audio-q':'text-q'}">
+    <section class="paper quiz ${q.grid?'hunt-q':photo?'photo-q':q.src?'audio-q':'text-q'}">
       ${heading(i,c)}
       ${media(q)}
       <h1 tabindex="-1">${q.q}</h1>
@@ -234,9 +239,9 @@ function dance(i){
 function win(i,first=true){
   show('win',i);
   const all=state.earned.length===stages,h=habitats[i], next=state.earned.length;
-  const label=first?(all?'All six birds raised!':habitats[next].name+' unlocked!'):'Another first flight!';
+  const label=first?(all?'All twelve birds raised!':habitats[next].name+' unlocked!'):'Another first flight!';
   const title=first&&all?'You did it, '+personal+'!':h.bird;
-  const note=first&&all?'Your Snowy Owl has joined your Life List. You’ve raised a bird in every habitat, from the rainforest to the Arctic!':h.home;
+  const note=first&&all?'Your Adélie Penguin has joined your Life List. From the toucan’s tree hollow to a ring of Antarctic pebbles, you’ve raised a bird in every habitat!':h.home;
   game.innerHTML=navBar(i)+`<div class="win-area"><section class="paper triumph">
     <div class="award">
       ${dance(i)}
@@ -260,23 +265,24 @@ function modal(title,content,cls=''){
   pop.querySelector('button').focus({preventScroll:true});pop.scrollTop=0;
 }
 function trail(){
-  modal('Trail Map',`<p class="intro">Raise a bird to open the next habitat.</p>
+  modal('Trail Map',`<p class="intro">${state.earned.length} of ${stages} birds raised. ${state.earned.length===stages?"Choose a habitat to play again.":"Raise a bird to open the next habitat."}</p>
     <div class="grid destinations">${habitats.map((h,i)=>`
-    <button data-action="travel" data-id="${i}" ${accessible(i)?'':'disabled'} style="--view:url(art/worlds-${i}.webp)">
+    <button data-action="travel" data-id="${i}" ${accessible(i)?'':'disabled'} style="--view:url(${asset(`art/worlds-${i}.webp`)})">
       <span class="badge">${!accessible(i)?icon('lock'):completed(i)&&!state.rounds[i]?icon('check'):i+1}</span>
       <b>${h.name}</b><span>${accessible(i)?state.rounds[i]?score(i)+' of 8 steps':completed(i)?'Build again':h.place:'Locked'}</span>
     </button>`).join('')}</div>`,'wide');
+  if(state.earned.length>=5 && resumeStage()<stages)pop.querySelector(`[data-action="travel"][data-id="${resumeStage()}"]`)?.scrollIntoView?.({block:'nearest'});
 }
 function journal(){
-  modal('Life List',`<p class="intro">${state.earned.length} of 6 birds raised. ${state.earned.length?'Tap a bird to read its field notes.':'Fledge a chick to add your first bird.'}</p>
+  modal('Life List',`<p class="intro">${state.earned.length} of ${stages} birds raised. ${state.earned.length?'Tap a bird to read its field notes.':'Fledge a chick to add your first bird.'}</p>
     <div class="grid collection">${habitats.map((h,i)=>`
       <button data-action="bird" data-id="${i}" ${completed(i)?'':'disabled'}>${art('birds',i)}<span>${completed(i)?h.bird:h.name}</span></button>`).join('')}</div>`,'wide');
 }
 function notes(i){
-  const h=habitats[i],p=photoBank.find(q=>q.stage===i),a=callBank.find(q=>q.a[0]===h.bird);
+  const h=habitats[i],p=photoQuestions.find(q=>q.stage===i),a=audioQuestions.find(q=>q.a[0]===h.bird);
   modal(h.bird,`<div class="notes"><i>${h.latin}</i>
-    <img src="${window.birdPictures[p.src]}" alt="${h.bird}"><p>${h.home}</p>
-    ${a?`<button class="plain" data-action="recording" data-id="${callBank.indexOf(a)}"><span class="play-icon">${icon('play')}</span>Listen to the call</button>`:''}
+    <img src="${asset(p.src)}" alt="${h.bird}"><p>${h.home}</p>
+    ${a?`<button class="plain" data-action="recording" data-id="${audioQuestions.indexOf(a)}"><span class="play-icon">${icon('play')}</span>Listen to the call</button>`:''}
     <button data-action="list" class="link">Back to Life List</button></div>`);
 }
 function profile(){
@@ -284,7 +290,7 @@ function profile(){
     <p>For my favorite birder,</p>
     <p>I hope you enjoy playing the game and learn some new facts about birds along the way!</p>
     <p>Love, Dad</p></div>
-    <div class="stats"><div><b>${state.earned.length} / 6</b>Birds raised</div><div><b>${state.points.toLocaleString("en-US")}</b>Points</div><div><b>${state.seen.length.toLocaleString("en-US")}</b>Played</div></div>
+    <div class="stats"><div><b>${state.earned.length} / ${stages}</b>Birds raised</div><div><b>${state.points.toLocaleString("en-US")}</b>Points</div><div><b>${state.seen.length.toLocaleString("en-US")}</b>Played</div></div>
     <p class="small tally">${state.solved.length.toLocaleString("en-US")} of ${bank.length.toLocaleString("en-US")} different questions solved</p>
     <button class="plain" data-action="list">${item(2)}Life List</button>`);
 }
@@ -304,7 +310,7 @@ function settings(){
     <p class="small">You can always play a bird call by tapping it.</p>
     <div class="help"><h3>How to play</h3>
     <p>A correct first answer earns one point and moves your nest ahead one step. Four steps build the nest. Four more bring an egg, a crack, a chick and its first flight!</p>
-    <p>Miss one? Read the answer and try a new question. You keep every point and every step. Tap any photo to enlarge it or replay a call as often as you like before answering.</p></div>
+    <p>Miss one? Read the answer and try a new question. You keep every point and every step. Tap a single photo to enlarge it. In Photo Hunt, tap one of four pictures to answer. Replay a call as often as you like.</p></div>
     <p class="small">${storeOK?'Progress saves on this device.':'Device storage is unavailable.'} <span id="availability">${offline}</span></p>
     <button class="plain" data-action="editName">Explorer name</button>
     <button class="plain" data-action="credits">Field sources &amp; credits</button>
@@ -348,13 +354,13 @@ const actions={
   motion(btn){state.motion=!state.motion;save();motion();btn.setAttribute('aria-checked',String(state.motion));},
   close(){pop.close();clearAudio();},settings,home,profile,credits,map:trail,list:journal,
   bird:(b,i)=>notes(i),
-  recording:(b,i)=>playCall(b,callBank[i].src),
+  recording:(b,i)=>playCall(b,audioQuestions[i].src),
   begin:()=>travel(resumeStage()), onward:()=>travel(state.earned.length),
   travel:(b,i)=>travel(i),
   answer:(b,i)=>answer(i),
   next(){const i=state.selected,first=!completed(i); if(proceed()) win(i,first); else question();},
   call:btn=>playCall(btn,bank[current().id].src),
-  zoom(){modal('Photo ID',`<img class="large-photo" src="${window.birdPictures[bank[current().id].src]}" alt="Full size bird photograph">`,'enlarged');}
+  zoom(){const q=bank[current().id];modal(q.grid?q.a[0]:'Photo ID',`<img class="large-photo" src="${asset(q.grid?.[0]||q.src)}"  alt="Full size bird photograph">`,'enlarged');}
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-action]');

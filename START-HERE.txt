@@ -1,0 +1,49 @@
+FeatherQuest  •  Twelve habitats
+================================
+
+The game now has 2,000 questions, including 365 Photo IDs, 175 Photo Hunts
+and 54 bird calls. In Photo Hunt, tap one of four photographs to answer.
+The next screen shows the correct bird. Tap that photo for a closer look.
+
+UPDATE YOUR EXISTING GAME ON GITHUB.COM
+
+1. Unzip FeatherQuest-Expansion.zip on your computer. Open the resulting
+   folder. You should see this note and a folder called docs.
+
+2. Sign in to GitHub and open the top level of your existing repository
+   at https://github.com/mbaker386/featherquest
+   Stay on the Code tab on main, where you can see the docs folder.
+
+3. Choose Add file > Upload files. Drag just the unzipped docs folder
+   into the upload box. It contains 97 files. Leave all of them inside
+   their folders. The file list should include docs/index.html and
+   docs/field-guide.js. If you see docs/docs/ or FeatherQuest-Expansion/
+   in front of these paths, cancel and repeat from the repository top level.
+
+4. Let the upload finish. Enter a message such as “Add six habitats and
+   Photo Hunt” and commit to main. Leave the existing Pages settings alone.
+   You can watch the Pages deployment under Actions on GitHub.
+
+5. When deployment finishes, open the game with the existing Home Screen
+   icon on the iPad while connected to Wi-Fi. Let it sit open for a minute
+   to download the new files. A saved copy of the older game may open
+   the first time. Close all tabs showing the game and fully close the
+   game in the iPad app switcher, then reopen it from that same icon.
+
+6. Tap Trail Map and check for 12 habitats. Tap the profile on the home
+   screen to see 2,000 questions. In Settings, wait for “Ready to play
+   offline.” Field-source links still need an internet connection.
+
+KEEPING PROGRESS
+
+Stay at https://mbaker386.github.io/featherquest/ and keep using the same
+Home Screen installation. Avoid deleting the icon, clearing website data
+or choosing Start over. The old points, unfinished nests, player name and
+Life List carry over when the existing save is present. A separate preview
+or a different device has its own progress.
+
+The public files use “Birder” for new players. To personalize the game on
+the iPad, tap Settings > Explorer name. That name stays on the device.
+
+This package is a complete copy of the game. The ZIP and this text file
+stay on your computer. Only docs belongs in the GitHub repository.
