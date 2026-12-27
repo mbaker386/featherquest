@@ -1,0 +1,17 @@
+{
+ "name":"FeatherQuest",
+ "short_name":"FeatherQuest",
+ "description":"A birding adventure through six habitats",
+ "id":"./",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "orientation":"any",
+ "theme_color":"#103f36",
+ "background_color":"#103f36",
+ "icons":[
+   {"src":"./art/icon-192.png","sizes":"192x192","type":"image/png"},
+   {"src":"./art/icon-512.png","sizes":"512x512","type":"image/png"},
+   {"src":"./art/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
